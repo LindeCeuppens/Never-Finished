@@ -7,6 +7,7 @@
 
   <!-- Jouw lettertypes -->
   <link rel="stylesheet" href="https://use.typekit.net/stu0mlb.css">
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -58,6 +59,23 @@
       text-transform: uppercase;
       text-decoration: none;
     }
+
+    .terug {
+      position: fixed;
+      top: 1.6vw;
+      left: 2vw;
+      z-index: 2000;
+      pointer-events: auto;
+      font-family: "Gaegu", cursive;
+      font-weight: 700;
+      font-size: max(24px, 2.2vw);
+      line-height: 1;
+      color: var(--blue);
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+
+    .terug:hover { transform: translateX(-0.4vw); }
 
     /* --- VIEWPORT & ZOOMBARE KAART (SCHERMVULLEND + EXACTE COÖRDINATEN) --- */
     .map-viewport {
@@ -239,7 +257,7 @@
 <body>
 
   <header class="top-hud">
-    <a href="index.html" class="hud-pill">← OVERZICHT</a>
+    <a href="edities.html" class="terug" aria-label="Terug naar edities">&larr;</a>
     <div class="hud-pill">EDITIE 06 — WANDELKAART LEUVEN</div>
   </header>
 
