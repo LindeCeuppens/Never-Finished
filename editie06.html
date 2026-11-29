@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editie 06 — Wandelkaart Leuven & Omstreken</title>
+
+  <!-- Jouw lettertypes -->
+  <link rel="stylesheet" href="https://use.typekit.net/stu0mlb.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #0000FF;
+      --white: #FFFFFF;
+      --font-sans: "massilia", "Arial Narrow", sans-serif;
+      --font-serif: "instrument-serif", "Instrument Serif", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #DCD8D0;
+      font-family: var(--font-sans);
+    }
+
+    /* --- VASTE TOP NAVIGATIE --- */
+    .top-hud {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--blue);
+      color: var(--blue);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    /* --- VIEWPORT & ZOOMBARE KAART (SCHERMVULLEND + EXACTE COÖRDINATEN) --- */
+    .map-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .map-viewport.is-zoomed {
+      cursor: zoom-out;
+    }
+
+    /* Vult het hele scherm zonder randen én behoudt de exacte 4:3 verhouding van kaart!!.jpg zodat de klikzones nooit verschuiven */
+    .map-canvas {
+      position: relative;
+      flex-shrink: 0;
+      width: max(100vw, 133.333vh);
+      height: max(100vh, 75vw);
+      background-image: url("kaart!!.jpg");
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform-origin: 50% 50%;
+      transform: scale(1);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* --- INTERACTIEVE KLIKZONES OP DE 8 BLAUWE ROUTES --- */
+    .route-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 20;
+      border-radius: 50%;
+      background: rgba(0, 0, 255, 0);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .route-hotspot:hover,
+    .route-hotspot.active {
+      background: rgba(0, 0, 255, 0.12);
+      box-shadow: 0 0 0 2px rgba(0, 0, 255, 0.55);
+    }
+
+    /* --- HET BLAUWE INFO-VAKJE --- */
+    .walk-info-box {
+      position: fixed;
+      width: 310px;
+      max-width: calc(100vw - 40px);
+      background-color: var(--blue);
+      color: var(--white);
+      padding: 20px 22px 18px 22px;
+      z-index: 150;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .walk-info-box.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .box-title {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 17px;
+      line-height: 1.18;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .box-block {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .box-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    /* --- 'ZIE FOTO'S' & HOVER GALERIJ (.webp) --- */
+    .zie-fotos-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .zie-fotos-label {
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 1px;
+      transition: border-color 0.2s ease;
+    }
+
+    .zie-fotos-wrapper:hover .zie-fotos-label {
+      border-bottom-color: var(--white);
+    }
+
+    .hover-photos-popup {
+      position: absolute;
+      bottom: calc(100% + 14px);
+      left: 0;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+      z-index: 300;
+    }
+
+    .zie-fotos-wrapper:hover .hover-photos-popup {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .hover-photos-popup img {
+      width: 175px;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      background-color: #EAE6DD;
+    }
+
+    .missing-photo-msg {
+      background: var(--white);
+      color: var(--blue);
+      border: 2px solid var(--blue);
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 12px;
+      width: 230px;
+      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .map-viewport {
+        overflow: auto;
+        display: block;
+      }
+      .map-canvas {
+        width: 150vw;
+        height: 112.5vw;
+      }
+      .walk-info-box {
+        left: 20px !important;
+        right: 20px !important;
+        bottom: 20px !important;
+        top: auto !important;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-hud">
+    <a href="index.html" class="hud-pill">← OVERZICHT</a>
+    <div class="hud-pill">EDITIE 06 — WANDELKAART LEUVEN</div>
+  </header>
+
+  <main class="map-viewport" id="mapViewport">
+    <div class="map-canvas" id="mapCanvas">
+      <!-- De 8 klikbare wandelroutes worden hier via JavaScript exact op de kaart gelegd -->
+    </div>
+  </main>
+
+  <!-- Het blauwe info-vakje -->
+  <aside class="walk-info-box" id="walkInfoBox">
+    <div class="box-title" id="boxTitle">NAAM VAN DE WANDELING</div>
+
+    <div class="box-block">
+      <div>Tijd</div>
+      <div id="boxTime">01u00</div>
+    </div>
+
+    <div class="box-bottom-row">
+      <div>
+        <div>Totale afstand</div>
+        <div id="boxDistance">0,00</div>
+        <div>km</div>
+      </div>
+
+      <div class="zie-fotos-wrapper">
+        <span class="zie-fotos-label">zie foto's</span>
+        <div class="hover-photos-popup" id="hoverPhotosPopup"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * DE 8 WANDELINGEN MET HUN EXACTE GEGEVENS & COÖRDINATEN OP kaart!!.jpg
+     */
+    const wandelingen = [
+      {
+        id: "dijleland",
+        naam: "DIJLELAND WANDELING",
+        mapNaam: "DIJLELAND WANDELING",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u24",
+        km: "5,38",
+        x: "44.0%",
+        y: "42.5%",
+        size: "72px",
+        boxPos: { left: "17%", top: "28%" }
+      },
+      {
+        id: "provinciaal-domein-kessel-lo",
+        naam: "PROVINCIAAL DOMEIN KESSEL-LO WANDELING",
+        mapNaam: "PROVINCIAAL DOMEIN KESSEL-LO WANDELING",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u30",
+        km: "5,89",
+        x: "50.8%",
+        y: "34.2%",
+        size: "60px",
+        boxPos: { left: "56%", top: "30%" }
+      },
+      {
+        id: "abdij-van-park",
+        naam: "WANDELING IN ABDIJ VAN PARK",
+        mapNaam: "WANDELING IN ABDIJ VAN PARK",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u33",
+        km: "6,06",
+        x: "48.2%",
+        y: "48.0%",
+        size: "74px",
+        boxPos: { left: "55%", top: "46%" }
+      },
+      {
+        id: "hagelandse-valleiwandeling",
+        naam: "HAGELANDSE VALLEIWANDELING",
+        mapNaam: "HAGELANDSE VALLEIWANDELING",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u39",
+        km: "6,52",
+        x: "61.5%",
+        y: "23.0%",
+        size: "76px",
+        boxPos: { left: "66%", top: "14%" }
+      },
+      {
+        id: "sunken-lane",
+        naam: "‘SUNKEN LANE’ WANDELING IN HERENT",
+        mapNaam: "SUNKEN LANE WANDELING IN HERENT",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u45",
+        km: "6,51",
+        x: "32.5%",
+        y: "34.5%",
+        size: "92px",
+        boxPos: { left: "7%", top: "35%" }
+      },
+      {
+        id: "brabantse-wouden",
+        naam: "WANDELING IN BRABANTSE WOUDEN",
+        mapNaam: "WANDELING IN BRABANTSE WOUDEN",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u23",
+        km: "5,27",
+        x: "44.8%",
+        y: "79.0%",
+        size: "82px",
+        boxPos: { left: "51%", top: "68%" }
+      },
+      {
+        id: "dode-bemde",
+        naam: "‘DODE BEMDE’ WANDELING",
+        mapNaam: "DODE BEMDE WANDELING",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u34",
+        km: "6.17",
+        x: "26.8%",
+        y: "79.5%",
+        size: "84px",
+        boxPos: { left: "4%", top: "51%" }
+      },
+      {
+        id: "chartreuzenbos",
+        naam: "CHARTREUZENBOS WANDELING",
+        mapNaam: "CHARTREUZENBOS WANDELING",
+        fotos: ["1.webp", "2.webp"],
+        tijd: "01u56",
+        km: "7,23",
+        x: "60.5%",
+        y: "14.5%",
+        size: "84px",
+        boxPos: { left: "66%", top: "18%" }
+      }
+    ];
+
+    const mapViewport = document.getElementById("mapViewport");
+    const mapCanvas = document.getElementById("mapCanvas");
+    const walkInfoBox = document.getElementById("walkInfoBox");
+    const boxTitle = document.getElementById("boxTitle");
+    const boxTime = document.getElementById("boxTime");
+    const boxDistance = document.getElementById("boxDistance");
+    const hoverPhotosPopup = document.getElementById("hoverPhotosPopup");
+
+    let isZoomed = false;
+
+    // Plaats de klikzones op de exacte locaties van de 8 routes op kaart!!.jpg
+    wandelingen.forEach((route) => {
+      const spot = document.createElement("div");
+      spot.className = "route-hotspot";
+      spot.style.left = route.x;
+      spot.style.top = route.y;
+      spot.style.width = route.size;
+      spot.style.height = route.size;
+      spot.title = route.naam;
+
+      spot.addEventListener("click", (e) => {
+        e.stopPropagation(); // Voorkomt dat de kaart direct weer uitzoomt
+        zoomToRoute(route, spot);
+      });
+
+      mapCanvas.appendChild(spot);
+    });
+
+    function zoomToRoute(route, activeSpot) {
+      document.querySelectorAll(".route-hotspot").forEach(s => s.classList.remove("active"));
+      activeSpot.classList.add("active");
+
+      isZoomed = true;
+      mapViewport.classList.add("is-zoomed");
+
+      // Zoom dichter in op de aangeklikte wandelroute
+      mapCanvas.style.transformOrigin = `${route.x} ${route.y}`;
+      mapCanvas.style.transform = "scale(2.3)";
+
+      // Positioneer het blauwe info-vakje
+      walkInfoBox.style.left = route.boxPos.left;
+      walkInfoBox.style.top = route.boxPos.top;
+
+      // Vul de exacte info in
+      boxTitle.textContent = route.naam;
+      boxTime.textContent = route.tijd;
+      boxDistance.textContent = route.km;
+
+      // Laad de .webp foto's uit het mapje met de naam van de wandeling
+      hoverPhotosPopup.innerHTML = "";
+      route.fotos.forEach((file) => {
+        const img = document.createElement("img");
+        img.src = `./${encodeURIComponent(route.mapNaam)}/${encodeURIComponent(file)}`;
+        img.alt = route.naam;
+
+        img.onerror = function () {
+          this.remove();
+          if (hoverPhotosPopup.children.length === 0) {
+            const msg = document.createElement("div");
+            msg.className = "missing-photo-msg";
+            msg.textContent = `Plaats .webp foto's in map: "${route.mapNaam}/" (bijv. 1.webp, 2.webp)`;
+            hoverPhotosPopup.appendChild(msg);
+          }
+        };
+
+        hoverPhotosPopup.appendChild(img);
+      });
+
+      walkInfoBox.classList.add("visible");
+    }
+
+    function zoomOut() {
+      if (!isZoomed) return;
+      isZoomed = false;
+      mapViewport.classList.remove("is-zoomed");
+      document.querySelectorAll(".route-hotspot").forEach(s => s.classList.remove("active"));
+      mapCanvas.style.transform = "scale(1)";
+      walkInfoBox.classList.remove("visible");
+    }
+
+    // Ergens willekeurig op het scherm klikken -> zoomt terug uit naar de hele kaart
+    mapViewport.addEventListener("click", () => {
+      zoomOut();
+    });
+
+    // Voorkom dat klikken binnen het blauwe info-vakje uitzoomt
+    walkInfoBox.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    // Uitzoomen met Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") zoomOut();
+    });
+  </script>
+</body>
+</html>
