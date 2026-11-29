@@ -52,6 +52,21 @@
       display: block;
     }
 
+    .home-link {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      z-index: 30;
+      display: block;
+      width: clamp(60px, 8vw, 105px);
+    }
+
+    .home-link img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
     /* De klikbare editie-blokken (cijfer + ondertekst samen) */
     .edition-item {
       position: absolute;
@@ -96,6 +111,10 @@
   </style>
 </head>
 <body>
+
+  <a class="home-link" href="index.html" aria-label="Terug naar de homepage">
+    <img src="homepage-titel.svg" alt="" />
+  </a>
 
   <div id="viewport">
     <!-- Centrale titel uit jouw SVG -->
