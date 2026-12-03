@@ -1,11 +1,3 @@
-@font-face {
-  font-family: "handwriting";
-  src: url("handwriting.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   --blauw: #0000ff;
   --wit: #ffffff;

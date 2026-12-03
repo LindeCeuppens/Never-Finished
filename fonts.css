@@ -1,0 +1,15 @@
+@font-face {
+  font-family: "handwriting";
+  src: url("fonts/handwriting.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Badeen";
+  src: url("fonts/badeen.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
