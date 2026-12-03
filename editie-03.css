@@ -14,8 +14,6 @@ html, body {
   touch-action: none;
 }
 
-body.sleept, body.sleept * { cursor: grabbing !important; }
-
 /* ---------- terugpijltje ---------- */
 
 .terug {
