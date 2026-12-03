@@ -3,6 +3,18 @@
   <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
   <defs>
     <style>
+      @font-face {
+        font-family: "Badeen Display";
+        src: url("fonts/badeen.ttf") format("truetype");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "handwriting";
+        src: url("fonts/handwriting.ttf") format("truetype");
+        font-weight: 400;
+      }
+
       .st0 {
         stroke: #fff;
         stroke-miterlimit: 10;
@@ -18,7 +30,7 @@
       }
 
       .st0, .st4 {
-        font-family: handwriting, handwriting;
+        font-family: handwriting;
         font-size: 294.99px;
         letter-spacing: -.03em;
       }
@@ -28,7 +40,7 @@
       }
 
       .st2, .st3 {
-        font-family: BadeenDisplay-Regular, 'Badeen Display';
+        font-family: 'Badeen Display';
         font-size: 347.3px;
         letter-spacing: -.02em;
       }

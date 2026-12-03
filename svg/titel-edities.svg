@@ -2,9 +2,15 @@
 <svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 999.298">
   <defs>
     <style>
+      @font-face {
+        font-family: "Badeen Display";
+        src: url("../fonts/badeen.ttf") format("truetype");
+        font-weight: 400;
+      }
+
       .cls-1 {
         fill: #fff;
-        font-family: BadeenDisplay-Regular, 'Badeen Display';
+        font-family: 'Badeen Display';
         font-size: 219.508px;
         letter-spacing: -.025em;
         stroke: blue;
