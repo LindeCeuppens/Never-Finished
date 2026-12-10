@@ -8,12 +8,14 @@
   // Woord dat rond de foto verschijnt, per vervoersmiddel
   var WOORD = { voet: "Wandel", fiets: "Fiets", trein: "Trein" };
 
-  // Wil je echte geluiden gebruiken in plaats van de ingebouwde?
-  // Zet dan hier het pad, bv. voet: "geluiden/voetstappen.mp3"
-  // (leeg laten = ingebouwd geluid). Elk geluid wordt na 3 seconden gestopt.
-  var GELUID_BESTANDEN = { voet: "", fiets: "", trein: "" };
+  // Geluiden spelen zolang de bijbehorende foto gehoverd wordt.
+  var GELUID_BESTANDEN = {
+    voet: "wandel.geluid.mp3",
+    fiets: "fiets.geluid.mp3",
+    trein: "trein.geluid.mp3"
+  };
 
-  var GELUID_DUUR = 3; // seconden
+  var GELUID_DUUR = 3; // duur van de ingebouwde fallback
 
   /* ---------------------------------------------------------------------
      DE FOTO'S
@@ -200,7 +202,7 @@
       f.el = d;
 
       d.addEventListener("pointerenter", function () { hoverAan(f); });
-      d.addEventListener("pointerleave", function () { hoverUit(); });
+      d.addEventListener("pointerleave", function () { hoverUit(f); });
       d.addEventListener("pointerdown", function () { audio(); });
     });
   }
@@ -246,19 +248,23 @@
   }
 
   function hoverAan(f) {
+    gehoverdeFoto = f;
     toonWoorden(f);
     speelGeluid(f.g);
   }
 
-  function hoverUit() {
-    wisWoorden();   // het geluid loopt gewoon door tot de 3 seconden om zijn
+  function hoverUit(f) {
+    if (gehoverdeFoto !== f) return;
+    gehoverdeFoto = null;
+    wisWoorden();
+    stopGeluid();
   }
 
   /* =====================================================================
-     GELUID (3 seconden) — ingebouwd via Web Audio, of eigen bestanden
+     HOVERGELUID — eigen bestanden, met Web Audio als fallback
      ===================================================================== */
 
-  var ctx = null, ruis = null, actief = {};
+  var ctx = null, ruis = null, actief = null, gehoverdeFoto = null;
 
   function audio() {
     if (!ctx) {
@@ -379,14 +385,22 @@
 
   function bestand(pad) {
     var a = new Audio(pad);
-    a.play().catch(function () {});
-    var timer = setTimeout(function () { a.pause(); }, GELUID_DUUR * 1000);
-    return { stop: function () { clearTimeout(timer); a.pause(); a.currentTime = 0; } };
+    a.loop = true;
+    a.play().catch(function (error) {
+      if (error.name !== "AbortError") console.error("Hovergeluid kon niet worden afgespeeld:", error);
+    });
+    return { stop: function () { a.pause(); a.currentTime = 0; } };
   }
 
   function speelGeluid(type) {
-    if (actief[type]) actief[type].stop();
-    actief[type] = GELUID_BESTANDEN[type] ? bestand(GELUID_BESTANDEN[type]) : synth(type);
+    stopGeluid();
+    actief = GELUID_BESTANDEN[type] ? bestand(GELUID_BESTANDEN[type]) : synth(type);
+  }
+
+  function stopGeluid() {
+    if (!actief) return;
+    actief.stop();
+    actief = null;
   }
 
   /* =====================================================================
