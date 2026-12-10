@@ -50,6 +50,7 @@
      ===================================================================== */
 
   var RATIO = 2296 / 1624;               // verhouding van het ontwerp
+  var FOTO_SCHAAL = 1.25;               // alle foto's 25% groter
   var stage = document.getElementById("stage");
   var woordenLaag = document.getElementById("woorden");
   var stand = { voet: "chaos", fiets: "chaos", trein: "chaos" };
@@ -79,23 +80,75 @@
   // Elke keer dat de pagina opent: nieuwe willekeurige schikking
   function genereerChaos() {
     var marge = 0.02 * W;
+    var kolommen = 4;
+    var rijen = 4;
+    var zones = [];
+    for (var rij = 0; rij < rijen; rij++) {
+      for (var kolom = 0; kolom < kolommen; kolom++) zones.push({ kolom: kolom, rij: rij });
+    }
+    schud(zones);
+
+    var maximaleHoekOverlap = 0.12;
+    var fotosVolgorde = schud(FOTOS.slice());
     var geplaatst = [];
-    schud(FOTOS.slice()).forEach(function (f, i) {
-      var w = f.w / 100 * W, h = w / f.r;
-      var beste = null, score = Infinity;
-      for (var k = 0; k < 5; k++) {
-        var fx = Math.random(), fy = Math.random();
+
+    fotosVolgorde.forEach(function (f, i) {
+      var w = f.w / 100 * W * FOTO_SCHAAL, h = w / f.r;
+      var zone = zones[i];
+      var zoneW = W / kolommen;
+      var zoneH = H / rijen;
+      var zoneX = marge + zone.kolom * zoneW;
+      var zoneY = 0.02 * H + zone.rij * zoneH;
+      var beste = null, besteScore = Infinity;
+
+      for (var k = 0; k < 1200; k++) {
+        var randX = zoneX + (Math.random() - 0.5) * 0.82 * zoneW;
+        var randY = zoneY + (Math.random() - 0.5) * 0.72 * zoneH;
         var r = {
-          x: marge + fx * (W - 2 * marge - w),
-          y: 0.03 * H + fy * (0.92 * H - 0.03 * H - h),
-          w: w, h: h, fx: fx, fy: fy
+          x: Math.max(marge, Math.min(W - marge - w, randX)),
+          y: Math.max(0.02 * H, Math.min(0.98 * H - h, randY)),
+          w: w, h: h
         };
-        var s = 0;
-        geplaatst.forEach(function (p) { s += overlap(r, p); });
-        if (r.x < 0.23 * W && r.y + h > 0.9 * H) s += 1e12; // niet over de knopjes
-        if (s < score) { score = s; beste = r; }
+        r.fx = (r.x - marge) / (W - 2 * marge - w);
+        r.fy = (r.y - 0.02 * H) / (0.98 * H - 0.02 * H - h);
+        r.fx = Math.max(0, Math.min(1, r.fx));
+        r.fy = Math.max(0, Math.min(1, r.fy));
+
+        var score = 0, teGrootOverlap = false;
+        geplaatst.forEach(function (p) {
+          var overlapOppervlakte = overlap(r, p);
+          if (overlapOppervlakte > 0) {
+            var kleinsteOppervlakte = Math.min(r.w * r.h, p.w * p.h);
+            var overlapFractie = overlapOppervlakte / kleinsteOppervlakte;
+            if (overlapFractie > maximaleHoekOverlap) teGrootOverlap = true;
+            score += overlapOppervlakte;
+          }
+        });
+
+        if (r.x < 0.23 * W && r.y + h > 0.9 * H) teGrootOverlap = true;
+        if (!teGrootOverlap && score < besteScore) {
+          besteScore = score;
+          beste = r;
+        }
       }
-      f.fx = beste.fx; f.fy = beste.fy; f.z = i + 1;
+
+      if (!beste) {
+        var fallbackX = zoneX + (Math.random() - 0.5) * 0.08 * zoneW;
+        var fallbackY = zoneY + (Math.random() - 0.5) * 0.08 * zoneH;
+        beste = {
+          x: Math.max(marge, Math.min(W - marge - w, fallbackX)),
+          y: Math.max(0.02 * H, Math.min(0.98 * H - h, fallbackY)),
+          w: w, h: h
+        };
+        beste.fx = (beste.x - marge) / (W - 2 * marge - w);
+        beste.fy = (beste.y - 0.02 * H) / (0.98 * H - 0.02 * H - h);
+        beste.fx = Math.max(0, Math.min(1, beste.fx));
+        beste.fy = Math.max(0, Math.min(1, beste.fy));
+      }
+
+      f.fx = beste.fx;
+      f.fy = beste.fy;
+      f.z = i + 1;
       geplaatst.push(beste);
     });
   }
@@ -105,14 +158,14 @@
     FOTOS.forEach(function (f) {
       var el = f.el, w, left, top;
       if (stand[f.g] === "orde") {
-        w = f.wo / 100 * W;
+        w = f.wo / 100 * W * FOTO_SCHAAL;
         left = X0 + f.xo / 100 * W;
         top = f.yo / 100 * H;
       } else {
-        w = f.w / 100 * W;
+        w = f.w / 100 * W * FOTO_SCHAAL;
         var h = w / f.r;
         left = X0 + marge + f.fx * (W - 2 * marge - w);
-        top = 0.03 * H + f.fy * (0.92 * H - 0.03 * H - h);
+        top = 0.02 * H + f.fy * (0.98 * H - 0.02 * H - h);
       }
       el.style.width = w + "px";
       el.style.left = left + "px";
