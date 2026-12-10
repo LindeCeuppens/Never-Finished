@@ -123,18 +123,19 @@
       font-style: italic;
       font-size: clamp(1.45rem, 3.2vw, 3.2rem);
       line-height: 1.12;
+      margin-block: auto;
     }
 
     .tear-instruction {
       position: absolute;
       top: 50%;
-      right: 8px;
+      left: 6px;
       transform: translateY(-50%);
       color: var(--white);
       font-family: var(--font-sans);
       font-size: clamp(0.55rem, 0.75vw, 0.75rem);
       font-weight: 700;
-      text-transform: uppercase;
+      text-transform: lowercase;
       letter-spacing: 0.04em;
       white-space: nowrap;
     }
@@ -171,6 +172,10 @@
       letter-spacing: 0.12em;
     }
 
+    .view-cinema:not(.playing) .screen-container {
+      visibility: hidden;
+    }
+
     .status-ticket.tearing .ticket-main {
       animation: ticket-drop 1s cubic-bezier(0.55, 0.05, 0.8, 0.4) forwards;
     }
@@ -201,19 +206,27 @@
       visibility: visible;
     }
 
-    /* Het projectiescherm in de bioscoopfoto (exact passend binnen de witte omlijsting) */
+    /* Match the projection area while the cinema background uses cover sizing. */
     .screen-container {
       position: absolute;
-      /* Pas deze percentages eventueel subtiel aan zodat het precies op jouw bioscoopscherm past */
-      top: 18.5%;
-      left: 17.5%;
-      width: 65%;
-      height: 52%;
+      top: 19.5vh;
+      left: calc(50% - 57.2vh);
+      width: 115.7vh;
+      height: 50.2vh;
       background: var(--black);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    @media (min-aspect-ratio: 1239/882) {
+      .screen-container {
+        top: calc(50% - 21.7vw);
+        left: 9.2vw;
+        width: 82.4vw;
+        height: 35.7vw;
+      }
     }
 
     .screen-container video {
@@ -299,15 +312,14 @@
     <button class="status-ticket" id="cinemaBtn" type="button" aria-label="Scheur het ticket af en start de cinema">
       <span class="ticket-main">
         <span class="status-text" id="statusText">Laden...</span>
-        <span class="tear-instruction" aria-hidden="true">scheur hier</span>
         <span class="ticket-footer">
           <span>rij 25, zetel 5</span>
-          <span>EDITIE 07</span>
         </span>
       </span>
       <span class="ticket-stub" aria-hidden="true">
         <span>TOEGANG</span>
         <span class="ticket-stub-number">NO. 07</span>
+        <span class="tear-instruction">scheur hier</span>
       </span>
     </button>
   </main>
@@ -363,6 +375,7 @@
     let currentVideoIndex = 0;
 
     const viewHome = document.getElementById("viewHome");
+    const viewCinema = document.getElementById("viewCinema");
     const cinemaBtn = document.getElementById("cinemaBtn");
     const backBtn = document.getElementById("backBtn");
     const videoElement = document.getElementById("cinemaVideo");
@@ -392,6 +405,7 @@
       currentVideoIndex = 0;
       window.setTimeout(() => {
         viewHome.classList.add("hidden");
+        viewCinema.classList.add("playing");
         backBtn.hidden = false;
         playNextVideo();
       }, 1000);
@@ -403,6 +417,7 @@
       videoElement.removeAttribute("src");
       videoElement.load();
       currentVideoIndex = 0;
+      viewCinema.classList.remove("playing");
       backBtn.hidden = true;
       cinemaBtn.classList.remove("tearing");
       cinemaBtn.setAttribute("aria-label", "Scheur het ticket af en start de cinema");
