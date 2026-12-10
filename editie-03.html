@@ -7,37 +7,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Red+Hat+Display:ital,wght@1,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="editie-03.css">
   <link rel="stylesheet" href="cursor.css">
+  <link rel="stylesheet" href="editie-03.css">
   <script src="cursor.js" defer></script>
   <link rel="stylesheet" href="fonts.css">
 </head>
-<body>
+<body class="spray-cursor">
 
   <a class="terug" href="edities.html" aria-label="Terug naar edities">&larr;</a>
 
   <!-- ===================== LAPTOP / GROOT SCHERM: TREIN ===================== -->
   <div id="scene-trein" class="scene" hidden>
 
-    <!-- titel: jouw eigen SVG (titel-trein.svg) -->
-    <img class="titel-img" src="titel-trein.svg" alt="Altijd onderweg met de trein" draggable="false"
-         style="left:556px;top:-25px;width:1223px">
-
-
-    <svg class="sub" viewBox="0 0 2296 120" width="2296" height="120" style="top:480px">
-      <text x="598" y="65" textLength="1087" lengthAdjust="spacingAndGlyphs" font-size="58">De conducteur kijkt niet, graffiti erop los!</text>
-    </svg>
-
     <!-- de trein (svg + graffiti-canvas) wordt door editie-03.js opgebouwd -->
     <div id="trein"></div>
 
     <div class="kleuren" id="kleuren-trein">
-      <button class="kleur actief" data-kleur="blauw"  style="left:122px;top:1266px;width:82px;height:82px" aria-label="Blauw"><i style="width:64px;height:64px;background:#0000ff"></i></button>
-      <button class="kleur"        data-kleur="wit"    style="left:122px;top:1379px;width:82px;height:82px" aria-label="Wit"><i style="width:64px;height:64px;background:#fff;border:1.5px solid #0000ff"></i></button>
-      <button class="kleur"        data-kleur="geel"   style="left:122px;top:1492px;width:82px;height:82px" aria-label="Geel"><i style="width:64px;height:64px;background:#ffff00"></i></button>
+      <button class="kleur actief" data-kleur="blauw"  style="left:1947px;top:48px;width:82px;height:82px" aria-label="Blauw"><i style="width:64px;height:64px;background:#0000ff"></i></button>
+      <button class="kleur"        data-kleur="wit"    style="left:2058px;top:48px;width:82px;height:82px" aria-label="Wit"><i style="width:64px;height:64px;background:#fff;border:1.5px solid #0000ff"></i></button>
+      <button class="kleur"        data-kleur="geel"   style="left:2177px;top:48px;width:82px;height:82px" aria-label="Geel"><i style="width:64px;height:64px;background:#ffff00"></i></button>
     </div>
 
-    <button class="pil" id="stap-op" style="left:927px;top:1362px;width:370px;height:146px">
+    <button class="pil" id="stap-op" style="left:927px;top:1432px;width:370px;height:146px">
       <svg viewBox="0 0 370 146" width="370" height="146">
         <rect x=".75" y=".75" width="368.5" height="144.5" rx="72" fill="none" stroke="#0000ff" stroke-width="1.5"/>
         <text x="55" y="92" textLength="198" lengthAdjust="spacingAndGlyphs" font-size="62">stap op</text>
@@ -46,7 +37,7 @@
     </button>
 
     <!-- reset: wist alle graffiti van de trein -->
-    <button class="reset" id="reset" aria-label="Reset: begin opnieuw" title="Reset" style="left:2092px;top:1492px;width:82px;height:82px">
+    <button class="reset" id="reset" aria-label="Reset: begin opnieuw" title="Reset" style="left:2092px;top:1464px;width:82px;height:82px">
       <svg viewBox="0 0 82 82" width="82" height="82" fill="none" stroke="#0000ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M60 28 A25 25 0 1 0 64 46"/>
         <path d="M62 10 L60 28 L42 27"/>

@@ -29,6 +29,11 @@ html, body {
   text-decoration: none;
 }
 
+body.spray-cursor,
+body.spray-cursor * {
+  cursor: url("spraybottle.cursor.svg") 32 18, auto !important;
+}
+
 /* ---------- scènes (worden door JS geschaald) ---------- */
 
 .scene {
@@ -115,9 +120,10 @@ html, body {
 #trein {
   position: absolute;
   left: 0;
-  top: 600px;
+  top: 230px;
   width: 6500px;
   height: 600px;
+  transform-origin: left top;
   will-change: transform;
 }
 #trein svg, #trein canvas {

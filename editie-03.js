@@ -66,6 +66,7 @@
   function initTrein() {
     var L = 6500, Y0 = 600, H = 600, N = 6;   // lengte, y-start, hoogte, aantal wagons
     var TREIN_EINDE = 6469;                   // x van het einde van de laatste wagon
+    var TREIN_SCHAAL_X = 1.6, TREIN_SCHAAL_Y = 1.6;
     var container = document.getElementById("trein");
     var knop = document.getElementById("stap-op");
     var resetKnop = document.getElementById("reset");
@@ -138,15 +139,18 @@
     document.body.style.cursor = "grab";    // buiten de trein kun je slepen
 
     // ---- beginpositie: de trein staat deels buiten beeld ----
-    var tx = -700;
-    function zetTrein(x) { tx = x; container.style.transform = "translateX(" + x + "px)"; }
+    var tx = -850;
+    function zetTrein(x) {
+      tx = x;
+      container.style.transform = "translateX(" + x + "px) scale(" + TREIN_SCHAAL_X + ", " + TREIN_SCHAAL_Y + ")";
+    }
     zetTrein(tx);
 
     // grenzen voor het slepen: altijd een stuk trein in beeld
     function klem(x) {
       var extra = ((window.innerWidth - SW * s) / 2) / s;
       var rechts = SW + extra;
-      var min = rechts - TREIN_EINDE;
+      var min = rechts - TREIN_EINDE * TREIN_SCHAAL_X;
       var max = 0;
       if (min > max) min = max;
       return Math.max(min, Math.min(max, x));
@@ -290,8 +294,8 @@
 
       var zichtbaarLinks = -((window.innerWidth - SW * s) / 2) / s;
       var zichtbaarRechts = SW + ((window.innerWidth - SW * s) / 2) / s;
-      var uit = zichtbaarRechts - 140 + 40;           // neus voorbij de rechterrand
-      var van = zichtbaarLinks - L - 40;              // staart nog links van het beeld
+      var uit = zichtbaarRechts - 150 * TREIN_SCHAAL_X + 40; // neus voorbij de rechterrand
+      var van = zichtbaarLinks - L * TREIN_SCHAAL_X - 40;    // staart nog links van het beeld
       var begin = tx;
 
       tween(2600, easeIn, function (p) { zetTrein(begin + (uit - begin) * p); })
