@@ -38,11 +38,11 @@
     /* Bovenste balk met terugpijl en tikkende klok (17:00) */
     .top-bar {
       position: relative;
-      height: 76px;
+      height: 52px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      border-bottom: var(--border-w) solid var(--blue);
+      padding-top: 10px;
     }
 
     .terug {
@@ -66,41 +66,44 @@
       font-weight: 700;
       font-style: italic;
       letter-spacing: 0.02em;
+      line-height: 1;
     }
 
     /* Subheader: GENT-ST-PIETERS -> | UPDATE VERTREKUREN | LEUVEN */
     .control-bar {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr 1fr;
+      position: relative;
+      height: 100px;
+      min-height: 100px;
       border-bottom: var(--border-w) solid var(--blue);
-      min-height: 76px;
     }
 
     .route-side {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(1rem, 1.8vw, 1.75rem);
+      position: absolute;
+      left: 34px;
+      bottom: 5px;
+      font-size: clamp(0.9rem, 1.3vw, 1.15rem);
       font-weight: 700;
       font-style: italic;
-      padding: 12px;
-      text-align: center;
+      white-space: nowrap;
     }
 
     .update-btn {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
       appearance: none;
       background: var(--white);
       color: var(--blue);
-      border: none;
-      border-left: var(--border-w) solid var(--blue);
-      border-right: var(--border-w) solid var(--blue);
+      border: var(--border-w) solid var(--blue);
+      border-radius: 999px;
       font-family: var(--font-main);
       font-size: clamp(1.35rem, 2.5vw, 2.4rem);
       font-weight: 800;
       font-style: italic;
       text-transform: uppercase;
       cursor: pointer;
-      padding: 14px 20px;
+      padding: 10px 34px;
       transition: background-color 0.12s, color 0.12s;
     }
 
@@ -110,7 +113,7 @@
     }
 
     .update-btn:active {
-      transform: scale(0.99);
+      transform: translateX(-50%) scale(0.99);
     }
 
     /* Treinenlijst */
@@ -269,14 +272,23 @@
     }
 
     @media (max-width: 768px) {
+      .top-bar {
+        height: 48px;
+        padding-top: 8px;
+      }
       .control-bar {
-        grid-template-columns: 1fr;
+        height: 96px;
+        min-height: 96px;
       }
       .update-btn {
-        border-left: none;
-        border-right: none;
-        border-top: var(--border-w) solid var(--blue);
-        border-bottom: var(--border-w) solid var(--blue);
+        top: 0;
+        max-width: calc(100vw - 24px);
+        padding: 10px 18px;
+        font-size: clamp(1.1rem, 4vw, 1.5rem);
+      }
+      .route-side {
+        left: 16px;
+        bottom: 5px;
       }
       .train-row {
         grid-template-columns: 28% 1fr 14%;
@@ -302,9 +314,8 @@
 
   <!-- Gent-St-Pieters -> | UPDATE VERTREKUREN | Leuven -->
   <section class="control-bar">
-    <div class="route-side">GENT-ST-PIETERS -&gt;</div>
+    <div class="route-side">GENT-ST-PIETERS -&gt; LEUVEN</div>
     <button class="update-btn" id="updateBtn" type="button">UPDATE VERTREKUREN</button>
-    <div class="route-side">LEUVEN</div>
   </section>
 
   <!-- Lijst met treinen -->
