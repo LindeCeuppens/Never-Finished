@@ -192,22 +192,6 @@
       opacity: 1;
     }
 
-    /* Scroll hint helemaal bovenaan */
-    .scroll-hint {
-      position: fixed;
-      bottom: 26px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: "instrument-serif", sans-serif;
-      font-weight: 400;
-      font-style: italic;
-      font-size: 0.95rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      opacity: 0.8;
-      z-index: 20;
-      transition: opacity 0.3s ease;
-    }
   </style>
   <link rel="stylesheet" href="cursor.css">
   <script src="cursor.js" defer></script>
@@ -238,9 +222,6 @@
 
   <!-- Dynamische activiteitentitels -->
   <div class="activity-layer" id="activityLayer"></div>
-
-  <!-- Subtiele scroll-instructie aan het begin -->
-  <div class="scroll-hint" id="scrollHint">Scroll om de dag te starten ↓</div>
 
   <script>
     // =========================================================================
@@ -382,7 +363,6 @@
     const minuteHand = document.getElementById("minuteHand");
     const commuteCounter = document.getElementById("commuteCounter");
     const activityLayer = document.getElementById("activityLayer");
-    const scrollHint = document.getElementById("scrollHint");
 
     // 12 streepjes rondom de klok plaatsen (dezelfde dikte als de wijzers)
     function createClockTicks() {
@@ -438,9 +418,6 @@
     function updateOnScroll() {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const scrollProgress = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
-
-      // Verberg scroll-hint zodra je begint te scrollen
-      scrollHint.style.opacity = scrollProgress > 0.01 ? "0" : "0.8";
 
       // Huidige tijd in minuten berekenen (tussen 07:45 en 22:00)
       const currentTotalMinutes = START_MINUTES + scrollProgress * TOTAL_DAY_MINUTES;
