@@ -59,13 +59,14 @@
       );
     }
 
-    /* Vaste HUD met de teller rechtsboven */
+    /* Vaste teller boven de klok */
     .hud {
       position: fixed;
       top: 28px;
-      right: 34px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
-      justify-content: flex-end;
+      justify-content: center;
       align-items: center;
       z-index: 20;
       pointer-events: none;
@@ -93,12 +94,13 @@
       font-family: "instrument-serif", sans-serif;
       font-weight: 400;
       font-style: italic;
-      font-size: clamp(1rem, 1.5vw, 1.35rem);
+      font-size: clamp(1.35rem, 2.4vw, 2.2rem);
       letter-spacing: 0.02em;
       color: #000000;
       background-color: #ffffff;
-      padding: 8px 12px;
-      text-align: right;
+      padding: 10px 20px;
+      text-align: center;
+      white-space: nowrap;
     }
 
     /* Vaste klok in het midden van het scherm */
@@ -218,7 +220,7 @@
 
   <a class="terug" href="edities.html" aria-label="Terug naar edities">&larr;</a>
 
-  <!-- Teller rechtsboven -->
+  <!-- Teller boven de klok -->
   <header class="hud">
     <div>
       <div class="commute-counter" id="commuteCounter">onderweg teller: 0min</div>
