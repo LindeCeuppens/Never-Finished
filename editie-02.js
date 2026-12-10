@@ -54,12 +54,17 @@
   var stage = document.getElementById("stage");
   var woordenLaag = document.getElementById("woorden");
   var stand = { voet: "chaos", fiets: "chaos", trein: "chaos" };
-  var W, H, X0;
+  var W, H, X0, fotoOndergrens;
 
   function meet() {
     W = Math.min(window.innerWidth, window.innerHeight * RATIO);
     H = W / RATIO;
     X0 = (window.innerWidth - W) / 2;
+    var bediening = document.querySelector(".bediening");
+    fotoOndergrens = Math.max(0, Math.min(
+      H * 0.98,
+      bediening ? bediening.getBoundingClientRect().top - 8 : H * 0.98
+    ));
     document.documentElement.style.setProperty("--u", (W / 100) + "px");
   }
 
@@ -96,9 +101,10 @@
       var w = f.w / 100 * W * FOTO_SCHAAL, h = w / f.r;
       var zone = zones[i];
       var zoneW = W / kolommen;
-      var zoneH = H / rijen;
+      var zoneH = fotoOndergrens / rijen;
       var zoneX = marge + zone.kolom * zoneW;
-      var zoneY = 0.02 * H + zone.rij * zoneH;
+      var maxTop = Math.max(0, fotoOndergrens - h);
+      var zoneY = zone.rij * zoneH + (zoneH - h) / 2;
       var beste = null, besteScore = Infinity;
 
       for (var k = 0; k < 1200; k++) {
@@ -106,11 +112,11 @@
         var randY = zoneY + (Math.random() - 0.5) * 0.72 * zoneH;
         var r = {
           x: Math.max(marge, Math.min(W - marge - w, randX)),
-          y: Math.max(0.02 * H, Math.min(0.98 * H - h, randY)),
+          y: Math.max(0, Math.min(maxTop, randY)),
           w: w, h: h
         };
         r.fx = (r.x - marge) / (W - 2 * marge - w);
-        r.fy = (r.y - 0.02 * H) / (0.98 * H - 0.02 * H - h);
+        r.fy = maxTop > 0 ? r.y / maxTop : 0;
         r.fx = Math.max(0, Math.min(1, r.fx));
         r.fy = Math.max(0, Math.min(1, r.fy));
 
@@ -125,7 +131,6 @@
           }
         });
 
-        if (r.x < 0.23 * W && r.y + h > 0.9 * H) teGrootOverlap = true;
         if (!teGrootOverlap && score < besteScore) {
           besteScore = score;
           beste = r;
@@ -137,11 +142,11 @@
         var fallbackY = zoneY + (Math.random() - 0.5) * 0.08 * zoneH;
         beste = {
           x: Math.max(marge, Math.min(W - marge - w, fallbackX)),
-          y: Math.max(0.02 * H, Math.min(0.98 * H - h, fallbackY)),
+          y: Math.max(0, Math.min(maxTop, fallbackY)),
           w: w, h: h
         };
         beste.fx = (beste.x - marge) / (W - 2 * marge - w);
-        beste.fy = (beste.y - 0.02 * H) / (0.98 * H - 0.02 * H - h);
+        beste.fy = maxTop > 0 ? beste.y / maxTop : 0;
         beste.fx = Math.max(0, Math.min(1, beste.fx));
         beste.fy = Math.max(0, Math.min(1, beste.fy));
       }
@@ -160,12 +165,12 @@
       if (stand[f.g] === "orde") {
         w = f.wo / 100 * W * FOTO_SCHAAL;
         left = X0 + f.xo / 100 * W;
-        top = f.yo / 100 * H;
+        top = Math.min(f.yo / 100 * H, Math.max(0, fotoOndergrens - w / f.r));
       } else {
         w = f.w / 100 * W * FOTO_SCHAAL;
         var h = w / f.r;
         left = X0 + marge + f.fx * (W - 2 * marge - w);
-        top = 0.02 * H + f.fy * (0.98 * H - 0.02 * H - h);
+        top = f.fy * Math.max(0, fotoOndergrens - h);
       }
       el.style.width = w + "px";
       el.style.left = left + "px";
