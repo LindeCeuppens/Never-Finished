@@ -55,6 +55,10 @@
       fill: #0000FF; /* Pas dit eventueel aan als je tekst in het ontwerp wit of zwart is */
     }
 
+    .poem-mobile {
+      display: none;
+    }
+
     /* Laag 3: Het exacte logo / de grote titel 'ALTIJD ONDERWEG' */
     #title-layer {
       position: absolute;
@@ -156,6 +160,85 @@
         transform: translate(var(--tx, 190px), var(--ty, 0px)) scale(1.1);
       }
     }
+
+    @media (max-width: 700px) and (orientation: portrait) {
+      #poem-layer {
+        display: none;
+      }
+
+      .poem-mobile {
+        display: block;
+        position: absolute;
+        z-index: 4;
+        color: #0000FF;
+        font-family: "Gaegu", "Caveat Brush", cursive;
+        font-size: 11px;
+        line-height: 1;
+        white-space: nowrap;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        pointer-events: none;
+      }
+
+      .poem-mobile-left {
+        left: 8px;
+        top: 100%;
+        animation: poem-up-mobile 18s linear infinite;
+      }
+
+      .poem-mobile-right {
+        right: 8px;
+        top: -60%;
+        animation: poem-down-mobile 18s linear infinite;
+      }
+
+      #title-layer {
+        width: 112vw;
+        height: auto;
+        left: -6vw;
+        top: 9vh;
+        object-fit: contain;
+      }
+
+      #depart-wrapper {
+        bottom: 43%;
+      }
+
+      #depart-btn {
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        background: transparent;
+        color: #ffffff;
+        border: 0;
+        border-radius: 0;
+        font-family: "Gaegu", "Caveat Brush", cursive;
+        font-size: 24px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      #depart-btn:hover,
+      #depart-btn:active {
+        background: transparent;
+        color: #ffffff;
+        box-shadow: none;
+      }
+
+      #arrows-burst {
+        display: none;
+      }
+    }
+
+    @keyframes poem-up-mobile {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-220vh); }
+    }
+
+    @keyframes poem-down-mobile {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(220vh); }
+    }
   </style>
   <link rel="stylesheet" href="cursor.css">
   <script src="cursor.js" defer></script>
@@ -184,6 +267,12 @@
         </textPath>
       </text>
     </svg>
+    <div class="poem-mobile poem-mobile-left" aria-hidden="true">
+      Van hier naar daar van daar naar hier, met de trein, met de fiets, te voet, van kot naar school van school naar kot van kot naar huis van huis naar kot van kot naar de winkel naar kot.
+    </div>
+    <div class="poem-mobile poem-mobile-right" aria-hidden="true">
+      Van hier naar daar van daar naar hier, met de trein, met de fiets, te voet, van kot naar school van school naar kot van kot naar huis van huis naar kot van kot naar de winkel naar kot.
+    </div>
 
     <!-- 3. Exacte titel / logo 'ALTIJD ONDERWEG' -->
     <img id="title-layer" src="homepage-titel.svg" alt="Altijd Onderweg" />
