@@ -325,6 +325,7 @@
     var cL = document.getElementById("wiel-l");
     var cR = document.getElementById("wiel-r");
     var knop = document.getElementById("vertrek");
+    var resetKnop = document.getElementById("reset-fiets");
 
     [tek, cL, cR].forEach(function (c) { c.width = ZW * K; c.height = ZH * K; });
     var ctx = tek.getContext("2d");
@@ -334,6 +335,20 @@
     var modus = "blauw";
     var zetUit = kleurKiezer("kleuren-fiets", function (k) { modus = k; });
     var tekent = false, last = null, bezig = false;
+
+    function wisTekeningen() {
+      if (bezig) return;
+      tekent = false;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, tek.width, tek.height);
+      [cL, cR].forEach(function (c) {
+        c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        c.style.transform = "rotate(0rad)";
+      });
+    }
+
+    resetKnop.addEventListener("click", wisTekeningen);
 
     function punt(e) {
       var r = tek.getBoundingClientRect();
@@ -417,7 +432,7 @@
     knop.addEventListener("click", function () {
       if (bezig) return;
       bezig = true; tekent = false;
-      knop.disabled = true; zetUit(true);
+      knop.disabled = true; resetKnop.disabled = true; zetUit(true);
 
       splitsWielen();
       tek.style.display = "none";
@@ -447,7 +462,7 @@
         draai(0);
         tek.style.display = "block";
         bezig = false;
-        knop.disabled = false; zetUit(false);
+        knop.disabled = false; resetKnop.disabled = false; zetUit(false);
       });
     });
   }

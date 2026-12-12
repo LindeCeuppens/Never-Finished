@@ -48,11 +48,6 @@
   <!-- ===================== GSM: FIETS ===================== -->
   <div id="scene-fiets" class="scene" hidden>
 
-    <!-- titel: jouw eigen SVG (titel-fiets.svg) -->
-    <img class="titel-img" src="titel-fiets.svg" alt="Altijd onderweg met de fiets" draggable="false"
-         style="left:180px;top:24px;width:909px">
-
-
     <svg class="sub" viewBox="0 0 1170 100" width="1170" height="100" style="top:480px">
       <text x="415" y="52" textLength="330" lengthAdjust="spacingAndGlyphs" font-size="40">Teken mijn wielen!</text>
     </svg>
@@ -90,6 +85,13 @@
       <button class="kleur actief" data-kleur="blauw" style="left:77px;top:1215px;width:56px;height:56px" aria-label="Blauw (tekenen)"><i style="width:42px;height:42px;background:#0000ff"></i></button>
       <button class="kleur"        data-kleur="wit"   style="left:77px;top:1292px;width:56px;height:56px" aria-label="Wit (gom)"><i style="width:42px;height:42px;background:#fff;border:1.5px solid #0000ff"></i></button>
     </div>
+
+    <button class="reset" id="reset-fiets" aria-label="Herbegin: wis alle wieltekeningen" title="Herbegin" style="left:77px;top:1369px;width:56px;height:56px">
+      <svg viewBox="0 0 82 82" width="56" height="56" fill="none" stroke="#0000ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 28 A25 25 0 1 0 64 46"/>
+        <path d="M62 10 L60 28 L42 27"/>
+      </svg>
+    </button>
 
     <button class="pil" id="vertrek" style="left:454px;top:1357px;width:251px;height:99px">
       <svg viewBox="0 0 251 99" width="251" height="99">
