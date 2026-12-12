@@ -164,6 +164,7 @@
 
       const viewport = document.getElementById('viewport');
       const items = Array.from(document.querySelectorAll('.edition-item'));
+      const isMobile = window.matchMedia('(max-width: 700px)').matches;
       let width = window.innerWidth;
       let height = window.innerHeight;
 
@@ -173,28 +174,33 @@
 
       // Muren & vloer rondom het scherm (zodat niets uit beeld valt)
       const wallThickness = 110;
-      let ground = Bodies.rectangle(width / 1, height + wallThickness / 1 - 6, width * 2, wallThickness, {
+      const wallInset = isMobile ? 8 : 0;
+      let ground = Bodies.rectangle(width / 2, height + wallThickness / 2 - 6, width * 2, wallThickness, {
         isStatic: true,
-        restitution: 0.45,
+        restitution: isMobile ? 0.08 : 0.45,
         friction: 0.6
       });
-      let leftWall = Bodies.rectangle(-wallThickness / 1, height / 1, wallThickness, height * 2, {
+      let leftWall = Bodies.rectangle(wallInset - wallThickness / 2, height / 2, wallThickness, height * 2, {
         isStatic: true,
-        restitution: 0.4
+        restitution: isMobile ? 0.08 : 0.4
       });
-      let rightWall = Bodies.rectangle(width + wallThickness / 2, height / 2, wallThickness, height * 3, {
+      let rightWall = Bodies.rectangle(width - wallInset + wallThickness / 2, height / 2, wallThickness, height * 3, {
         isStatic: true,
-        restitution: 0.4
+        restitution: isMobile ? 0.08 : 0.4
       });
 
       World.add(engine.world, [ground, leftWall, rightWall]);
 
       // 2. Elk SVG-blok omzetten naar een fysiek lichaam op zijn exacte startpositie
-      const editionBodies = items.map((el) => {
-        const startX = parseFloat(el.dataset.x) * width;
+      const editionBodies = items.map((el, index) => {
+        const startX = isMobile
+          ? width / 2 + ((index % 3) - 1) * width * 0.04
+          : parseFloat(el.dataset.x) * width;
         const startY = parseFloat(el.dataset.y) * height;
         // Schaal breedte mee met schermgrootte (referentie 1440px breed)
-        const scaleFactor = Math.max(2, Math.min(1.2, width / 1440));
+        const scaleFactor = isMobile
+          ? Math.max(0.65, Math.min(0.9, width / 500))
+          : Math.max(2, Math.min(1.2, width / 1440));
         const itemWidth = parseFloat(el.dataset.w) * scaleFactor;
         el.style.width = `${itemWidth}px`;
 
@@ -202,10 +208,12 @@
         const rect = el.getBoundingClientRect();
         const itemHeight = rect.height || itemWidth * 1.1;
 
-        const body = Bodies.rectangle(startX, startY, itemWidth * 0.6, itemHeight * 0.6, {
-          restitution: 0.42,     // Lichte stuit bij neerkomen
+        const bodyScale = isMobile ? 1 : 0.6;
+        const restitution = isMobile ? 0.08 : 0.42;
+        const body = Bodies.rectangle(startX, startY, itemWidth * bodyScale, itemHeight * bodyScale, {
+          restitution,           // Lichte stuit bij neerkomen
           friction: 0.5,         // Wrijving zodat ze op elkaar blijven liggen
-          frictionAir: 0.015,    // Luchtweerstand
+          frictionAir: isMobile ? 0.04 : 0.015,
           density: 0.002,
           chamfer: { radius: 8 } // Afgeronde hoeken zodat ze natuurlijk kantelen zoals in beeld 2
         });
@@ -243,10 +251,10 @@
 
         // Geef elk cijfer een heel subtiel duwtje/draaiing zodat ze natuurlijk neerkomen en stapelen
         editionBodies.forEach(({ body }) => {
-          Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
+          Body.setAngularVelocity(body, (Math.random() - 0.5) * (isMobile ? 0.015 : 0.04));
           Body.setVelocity(body, {
-            x: (Math.random() - 0.5) * 1.5,
-            y: Math.random() * 1.2
+            x: isMobile ? (Math.random() - 0.5) * 0.2 : (Math.random() - 0.5) * 1.5,
+            y: Math.random() * (isMobile ? 0.6 : 1.2)
           });
         });
       }, 1000);
@@ -301,8 +309,9 @@
         width = window.innerWidth;
         height = window.innerHeight;
 
-        Body.setPosition(ground, { x: width / 2, y: height + wallThickness / 2 - 8 });
-        Body.setPosition(rightWall, { x: width + wallThickness / 2, y: height / 2 });
+        Body.setPosition(ground, { x: width / 2, y: height + wallThickness / 2 - 6 });
+        Body.setPosition(leftWall, { x: wallInset - wallThickness / 2, y: height / 2 });
+        Body.setPosition(rightWall, { x: width - wallInset + wallThickness / 2, y: height / 2 });
       });
     });
   </script>
