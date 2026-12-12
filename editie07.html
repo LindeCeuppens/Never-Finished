@@ -54,136 +54,6 @@
       transform: translateX(-0.4vw);
     }
 
-    /* --- CINEMA MET HET STARTTICKET --- */
-    .view-home {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 30;
-      pointer-events: none;
-      transition: opacity 0.6s ease, visibility 0.6s;
-    }
-
-    .view-home.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .status-ticket {
-      appearance: none;
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 3.8fr) minmax(120px, 0.9fr);
-      width: min(94vw, 1180px);
-      aspect-ratio: 2.55 / 1;
-      padding: clamp(10px, 1.8vw, 20px);
-      border: 0;
-      background: transparent;
-      color: var(--white);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-      font: inherit;
-      text-align: left;
-      transform: rotate(-0.5deg);
-      pointer-events: auto;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .status-ticket:hover:not(.tearing) {
-      transform: rotate(0.5deg) translateY(-4px);
-    }
-
-    .status-ticket:focus-visible {
-      outline: 3px solid var(--white);
-      outline-offset: 6px;
-    }
-
-    .ticket-main,
-    .ticket-stub {
-      position: relative;
-      min-width: 0;
-      background: var(--blue);
-    }
-
-    .ticket-main {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: clamp(18px, 4vw, 48px);
-      border: 2px solid var(--white);
-      border-right: 0;
-      text-align: center;
-    }
-
-    .status-text {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: clamp(1.45rem, 3.2vw, 3.2rem);
-      line-height: 1.12;
-      margin-block: auto;
-    }
-
-    .tear-instruction {
-      position: absolute;
-      top: 50%;
-      left: 6px;
-      transform: translateY(-50%);
-      color: var(--white);
-      font-family: var(--font-sans);
-      font-size: clamp(0.55rem, 0.75vw, 0.75rem);
-      font-weight: 700;
-      text-transform: lowercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-
-    .ticket-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      font-family: var(--font-serif);
-      font-size: clamp(0.95rem, 2vw, 1.8rem);
-      font-weight: 700;
-      font-style: italic;
-      white-space: nowrap;
-    }
-
-    .ticket-stub {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      border: 2px solid var(--white);
-      border-left: 2px dashed var(--white);
-      font-family: var(--font-serif);
-      font-size: clamp(1.2rem, 2.5vw, 2.2rem);
-      font-weight: 700;
-      font-style: italic;
-      text-transform: uppercase;
-      writing-mode: vertical-rl;
-    }
-
-    .ticket-stub-number {
-      font-size: 0.8em;
-      letter-spacing: 0.12em;
-    }
-
-    .view-cinema:not(.playing) .screen-container {
-      visibility: hidden;
-    }
-
-    .status-ticket.tearing .ticket-main {
-      animation: ticket-drop 1s cubic-bezier(0.55, 0.05, 0.8, 0.4) forwards;
-    }
-
-    .status-ticket.tearing .ticket-stub {
-      animation: stub-drop 1s cubic-bezier(0.55, 0.05, 0.8, 0.4) forwards;
-    }
-
     /* --- SCHERM 2: DE CINEMA & VIDEOSPELER --- */
     .view-cinema {
       position: absolute;
@@ -206,6 +76,21 @@
       visibility: visible;
     }
 
+    .cinema-status {
+      position: absolute;
+      top: 9.5vh;
+      left: 50%;
+      width: min(82vw, 115.7vh);
+      transform: translateX(-50%);
+      z-index: 25;
+      color: var(--blue);
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.5vw, 2.6rem);
+      font-style: italic;
+      line-height: 1.1;
+      text-align: center;
+    }
+
     /* Match the projection area while the cinema background uses cover sizing. */
     .screen-container {
       position: absolute;
@@ -221,6 +106,11 @@
     }
 
     @media (min-aspect-ratio: 1239/882) {
+      .cinema-status {
+        top: calc(50% - 28.2vw);
+        width: 82.4vw;
+      }
+
       .screen-container {
         top: calc(50% - 21.7vw);
         left: 9.2vw;
@@ -235,67 +125,11 @@
       object-fit: cover;
     }
 
-    /* Knop om terug te keren naar het startscherm */
-    .back-btn {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.75);
-      border: 2px solid var(--white);
-      color: var(--white);
-      padding: 10px 20px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      z-index: 30;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .back-btn[hidden] {
-      display: none;
-    }
-
-    .back-btn:hover {
-      background: var(--white);
-      color: var(--black);
-    }
-
-    @keyframes ticket-drop {
-      0% { transform: translateY(0) rotate(0); opacity: 1; }
-      12% { transform: translate(-1vw, 1vh) rotate(-2deg); opacity: 1; }
-      100% { transform: translate(-4vw, 110vh) rotate(-12deg); opacity: 0; }
-    }
-
-    @keyframes stub-drop {
-      0% { transform: translate(0, 0) rotate(0); opacity: 1; }
-      10% { transform: translate(12px, 4px) rotate(4deg); opacity: 1; }
-      100% { transform: translate(22vw, 112vh) rotate(38deg); opacity: 0; }
-    }
-
     @media (max-width: 640px) {
-      .status-ticket {
-        grid-template-columns: minmax(0, 3fr) minmax(72px, 0.8fr);
-        aspect-ratio: auto;
-        min-height: 52vh;
-        padding: 8px;
-      }
-
-      .ticket-main {
-        padding: 18px 12px;
-      }
-
-      .status-text {
-        font-size: clamp(1.25rem, 5vw, 2rem);
-      }
-
-      .ticket-footer {
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        white-space: normal;
+      .cinema-status {
+        top: 7vh;
+        width: 82vw;
+        font-size: clamp(1.1rem, 5vw, 1.8rem);
       }
     }
   </style>
@@ -307,122 +141,34 @@
 
   <a href="edities.html" class="terug" aria-label="Terug naar edities">&larr;</a>
 
-  <!-- Ticket over het bioscoopscherm -->
-  <main class="view-home" id="viewHome">
-    <button class="status-ticket" id="cinemaBtn" type="button" aria-label="Scheur het ticket af en start de cinema">
-      <span class="ticket-main">
-        <span class="status-text" id="statusText">Laden...</span>
-        <span class="ticket-footer">
-          <span>rij 25, zetel 5</span>
-        </span>
-      </span>
-      <span class="ticket-stub" aria-hidden="true">
-        <span>TOEGANG</span>
-        <span class="ticket-stub-number">NO. 07</span>
-        <span class="tear-instruction">scheur hier</span>
-      </span>
-    </button>
-  </main>
-
-  <!-- Bioscoop met een video die pas start nadat het ticket is afgescheurd -->
+  <!-- Bioscoop -->
   <div class="view-cinema active" id="viewCinema">
+    <p class="cinema-status">Ik ben even gaan wandelen en dus niet beschikbaar. Welkom in de retro transport cinema.</p>
     <div class="screen-container">
       <video id="cinemaVideo" muted playsinline preload="none"></video>
     </div>
-    <button class="back-btn" id="backBtn" type="button" hidden>Terug naar ticket</button>
   </div>
 
   <script>
-    // --- 1. BEPAAL TEKST EN VIDEO-MAP OP BASIS VAN HET UUR ---
-    const now = new Date();
-    const hour = now.getHours(); // 0 tot 23
-
-    let statusMessage = "";
-    let videoFolder = "";
-
-    // Regels op basis van jouw tijden:
-    if (hour >= 9 && hour < 12) {
-      statusMessage = "Ik ben momenteel aan het fietsen naar school en ben dus niet beschikbaar. Vermaak jezelf met wat vintage 'transport' cinema.";
-      videoFolder = "fietsen";
-    } else if (hour >= 12 && hour < 15) {
-      statusMessage = "Ik ben even gaan wandelen en ben dus niet beschikbaar. Vermaak jezelf met wat vintage 'transport' cinema.";
-      videoFolder = "wandelen";
-    } else if (hour >= 15 && hour < 17) {
-      statusMessage = "Ik ben momenteel aan het fietsen en ben dus niet beschikbaar. Vermaak jezelf met wat vintage 'transport' cinema.";
-      videoFolder = "fietsen";
-    } else if (hour >= 17 && hour < 20) {
-      statusMessage = "Ik zit op de trein en ben dus niet beschikbaar. Vermaak jezelf met wat vintage 'transport' cinema.";
-      videoFolder = "trein";
-    } else if (hour >= 20 && hour < 24) {
-      statusMessage = "Ik ben even gaan wandelen en ben dus niet beschikbaar. Vermaak jezelf met wat vintage 'transport' cinema.";
-      videoFolder = "wandelen";
-    } else {
-      // Overige uren ('s nachts / vroege ochtend)
-      statusMessage = "Ik ben momenteel niet beschikbaar. Vermaak jezelf ondertussen met vintage transport cinema";
-      videoFolder = "wandelen";
-    }
-
-    document.getElementById("statusText").textContent = statusMessage;
-
-    // --- 2. LIJST MET VIDEO'S PER MAP ---
-    const playlists = {
-      fietsen: ["fiets1.mp4", "fiets2.mp4"],
-      wandelen: ["wandelen1.mp4", "wandelen2.mp4", "wandelen3.mp4", "wandelen4.mp4"],
-      trein: ["trein1.mp4", "trein2.mp4", "trein3.mp4", "trein4.mp4", "trein5.mp4", "trein6.mp4", "trein7.mp4", "trein8.mp4"],
-    };
-
-    let currentPlaylist = playlists[videoFolder];
+    const videoFolder = "wandelen";
+    const playlist = ["wandelen1.mp4", "wandelen2.mp4", "wandelen3.mp4", "wandelen4.mp4"];
     let currentVideoIndex = 0;
-
-    const viewHome = document.getElementById("viewHome");
-    const viewCinema = document.getElementById("viewCinema");
-    const cinemaBtn = document.getElementById("cinemaBtn");
-    const backBtn = document.getElementById("backBtn");
     const videoElement = document.getElementById("cinemaVideo");
 
-    // Functie om de volgende video in de afspeellijst te laden en te starten
     function playNextVideo() {
-      if (currentPlaylist.length === 0) return;
-      const videoFileName = currentPlaylist[currentVideoIndex];
+      if (playlist.length === 0) return;
+      const videoFileName = playlist[currentVideoIndex];
       videoElement.src = `./${videoFolder}/${videoFileName}`;
       videoElement.load();
       videoElement.play().catch(e => {
         console.error("Cinema-video kon niet worden afgespeeld:", e);
       });
 
-      // Ga naar de volgende video in de lijst (en begin opnieuw als het einde is bereikt)
-      currentVideoIndex = (currentVideoIndex + 1) % currentPlaylist.length;
+      currentVideoIndex = (currentVideoIndex + 1) % playlist.length;
     }
 
-    // Wanneer een video stopt met afspelen, start direct de volgende
     videoElement.addEventListener("ended", playNextVideo);
-
-    // Klik op het ticket; pas na het afscheuren begint de film.
-    cinemaBtn.addEventListener("click", () => {
-      if (cinemaBtn.classList.contains("tearing")) return;
-      cinemaBtn.classList.add("tearing");
-      cinemaBtn.setAttribute("aria-label", "Ticket wordt afgescheurd");
-      currentVideoIndex = 0;
-      window.setTimeout(() => {
-        viewHome.classList.add("hidden");
-        viewCinema.classList.add("playing");
-        backBtn.hidden = false;
-        playNextVideo();
-      }, 1000);
-    });
-
-    // Terug naar het ticket; het bioscoopscherm blijft klaarstaan.
-    backBtn.addEventListener("click", () => {
-      videoElement.pause();
-      videoElement.removeAttribute("src");
-      videoElement.load();
-      currentVideoIndex = 0;
-      viewCinema.classList.remove("playing");
-      backBtn.hidden = true;
-      cinemaBtn.classList.remove("tearing");
-      cinemaBtn.setAttribute("aria-label", "Scheur het ticket af en start de cinema");
-      viewHome.classList.remove("hidden");
-    });
+    playNextVideo();
   </script>
 </body>
 </html>
