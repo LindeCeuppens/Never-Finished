@@ -119,6 +119,10 @@
       transform: scale(0.98);
     }
 
+    .depart-inline-arrow {
+      display: none;
+    }
+
     /* Container voor de pijltjes die naar rechts uitschieten bij hover */
     #arrows-burst {
       position: absolute;
@@ -206,23 +210,33 @@
 
       #depart-btn {
         min-width: 0;
-        height: auto;
-        padding: 0;
+        height: 48px;
+        padding: 0 22px;
         background: transparent;
         color: #ffffff;
-        border: 0;
-        border-radius: 0;
-        font-family: "Gaegu", "Caveat Brush", cursive;
-        font-size: 24px;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        border: 1.5px solid #ffffff;
+        border-radius: 999px;
+        gap: 9px;
+        font-family: "handwriting", cursive;
+        font-size: 19px;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        text-transform: none;
       }
 
       #depart-btn:hover,
       #depart-btn:active {
         background: transparent;
         color: #ffffff;
+        border-color: #ffffff;
         box-shadow: none;
+      }
+
+      .depart-inline-arrow {
+        display: inline;
+        font-family: "handwriting", cursive;
+        font-size: 21px;
+        line-height: 1;
       }
 
       #arrows-burst {
@@ -279,7 +293,7 @@
 
     <!-- 4. Interactieve knop 'VERTREK' die naar de overzichtspagina leidt -->
     <div id="depart-wrapper">
-      <a href="edities.html" id="depart-btn">VERTREK</a>
+      <a href="edities.html" id="depart-btn"><span>VERTREK</span><span class="depart-inline-arrow" aria-hidden="true">→</span></a>
       <div id="arrows-burst" aria-hidden="true"></div>
     </div>
   </main>
