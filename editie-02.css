@@ -145,3 +145,63 @@ html, body {
 
 .schakelaar[data-stand="chaos"] button[data-stand="chaos"],
 .schakelaar[data-stand="orde"]  button[data-stand="orde"] { color: var(--wit); }
+
+@media (max-width: 700px) {
+  html, body {
+    min-height: 100%;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #stage {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+
+  .terug {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    right: auto;
+  }
+
+  .bediening {
+    position: fixed;
+    top: 10px;
+    left: auto;
+    right: 12px;
+    bottom: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    background: var(--wit);
+  }
+
+  .groep {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label {
+    width: 58px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .schakelaar {
+    width: 100px;
+    height: 24px;
+  }
+
+  .schakelaar button {
+    font-size: 12px;
+  }
+
+  #woorden {
+    position: absolute;
+    height: 100%;
+  }
+}

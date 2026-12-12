@@ -56,9 +56,19 @@
   var stage = document.getElementById("stage");
   var woordenLaag = document.getElementById("woorden");
   var stand = { voet: "chaos", fiets: "chaos", trein: "chaos" };
-  var W, H, X0, fotoOndergrens;
+  var W, H, X0, fotoOndergrens, mobiel;
 
   function meet() {
+    mobiel = window.matchMedia("(max-width: 700px)").matches;
+    if (mobiel) {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      X0 = 0;
+      fotoOndergrens = H;
+      document.documentElement.style.setProperty("--u", (W / 100) + "px");
+      return;
+    }
+
     W = Math.min(window.innerWidth, window.innerHeight * RATIO);
     H = W / RATIO;
     X0 = (window.innerWidth - W) / 2;
@@ -156,11 +166,74 @@
       f.fx = beste.fx;
       f.fy = beste.fy;
       f.z = i + 1;
+      f.mobileChaosOrder = Math.random();
+      f.mobileChaosSize = 0.94 + Math.random() * 0.12;
       geplaatst.push(beste);
     });
   }
 
+  function plaatsMobiel() {
+    var y = 112;
+    var kolommen = ["fiets", "trein", "voet"];
+
+    kolommen.forEach(function (groep) {
+      var fotos = FOTOS.filter(function (f) { return f.g === groep; });
+      if (stand[groep] === "chaos") {
+        fotos.sort(function (a, b) { return a.mobileChaosOrder - b.mobileChaosOrder; });
+      }
+
+      var fotoIndex = 0;
+      var rijIndex = 0;
+      while (fotoIndex < fotos.length) {
+        var chaos = stand[groep] === "chaos";
+        var gecentreerd = chaos && rijIndex % 3 === 1;
+        var aantal = gecentreerd ? 1 : 2;
+        var rij = fotos.slice(fotoIndex, fotoIndex + aantal);
+        var rijHoogte = 0;
+        var breedteLinks = rij.length > 1
+          ? W * 0.43 * (chaos ? rij[0].mobileChaosSize : 1)
+          : 0;
+        var hoogteLinks = rij.length > 1 ? breedteLinks / rij[0].r : 0;
+        var overlapHoek = chaos && rij.length > 1 && rijIndex % 2 === 0;
+        var overlapGrootte = Math.max(4, W * 0.018);
+
+        rij.forEach(function (f, kolom) {
+          var breedte = W * (gecentreerd ? 0.42 : chaos ? 0.43 : kolom === 0 ? 0.45 : 0.44);
+          if (chaos) breedte *= f.mobileChaosSize;
+          var hoogte = breedte / f.r;
+          var x = gecentreerd
+            ? (W - breedte) / 2
+            : W * (kolom === 0 ? 0.04 : chaos ? 0.53 : 0.52);
+          var yOffset = 0;
+          if (overlapHoek && kolom === 1) {
+            x = W * 0.04 + breedteLinks - overlapGrootte;
+            yOffset = hoogteLinks - overlapGrootte;
+          }
+
+          f.el.style.width = breedte + "px";
+          f.el.style.left = x + "px";
+          f.el.style.top = (y + yOffset) + "px";
+          f.el.style.zIndex = f.z;
+          rijHoogte = Math.max(rijHoogte, hoogte + yOffset);
+        });
+
+        y += rijHoogte + 24;
+        fotoIndex += rij.length;
+        rijIndex++;
+      }
+
+      y += 22;
+    });
+
+    stage.style.height = Math.ceil(y) + "px";
+  }
+
   function plaats() {
+    if (mobiel) {
+      plaatsMobiel();
+      return;
+    }
+
     var marge = 0.02 * W;
     FOTOS.forEach(function (f) {
       var el = f.el, w, left, top;
