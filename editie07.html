@@ -151,17 +151,35 @@
 
   <!-- Bioscoop -->
   <div class="view-cinema active" id="viewCinema">
-    <p class="cinema-status">Ik ben even gaan wandelen en dus niet beschikbaar. Welkom in de retro transport cinema.</p>
+    <p class="cinema-status"></p>
     <div class="screen-container">
       <video id="cinemaVideo" muted playsinline preload="none"></video>
     </div>
   </div>
 
   <script>
-    const videoFolder = "wandelen";
-    const playlist = ["wandelen1.mp4", "wandelen2.mp4", "wandelen3.mp4", "wandelen4.mp4"];
+    const hour = new Date().getHours();
+    const playlists = {
+      slaap: ["slaap1.mp4", "slaap2.mp4", "slaap3.mp4", "slaap4.mp4", "slaap5.mp4", "slaap6.mp4", "slaap7.mp4", "slaap8.mp4", "slaap9.mp4"],
+      fietsen: ["fiets1.mp4", "fiets2.mp4", "fiets3.mp4", "fiets4.mp4"],
+      wandelen: ["wandelen1.mp4", "wandelen2.mp4", "wandelen3.mp4", "wandelen4.mp4"],
+      trein: ["trein1.mp4", "trein2.mp4", "trein3.mp4", "trein4.mp4", "trein5.mp4", "trein6.mp4", "trein7.mp4", "trein8.mp4"]
+    };
+    const schedule = hour >= 22 || hour < 7
+      ? { message: "Ik ben aan het slapen en dus niet beschikbaar. Welkom in de retro transport cinema.", folder: "slaap" }
+      : hour < 11
+        ? { message: "Ik ben aan het fietsen  wandelen en dus niet beschikbaar. Welkom in de retro transport cinema.", folder: "fietsen" }
+        : hour < 14
+          ? { message: "Ik ben even gaan wandelen en dus niet beschikbaar. Welkom in de retro transport cinema.", folder: "wandelen" }
+          : hour < 16
+            ? { message: "Ik ben aan het fietsen en dus niet beschikbaar. Welkom in de retro transport cinema.", folder: "fietsen" }
+            : { message: "Ik zit op de trein en ben dus niet beschikbaar. Welkom in de retro transport cinema.", folder: "trein" };
+    const videoFolder = schedule.folder;
+    const playlist = playlists[videoFolder];
     let currentVideoIndex = 0;
     const videoElement = document.getElementById("cinemaVideo");
+
+    document.querySelector(".cinema-status").textContent = schedule.message;
 
     function playNextVideo() {
       if (playlist.length === 0) return;
