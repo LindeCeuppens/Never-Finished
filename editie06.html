@@ -226,10 +226,18 @@
       .map-viewport {
         overflow: auto;
         display: block;
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        touch-action: pan-x pan-y;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
       }
       .map-canvas {
-        width: 150vw;
-        height: 112.5vw;
+        width: max(100vw, 133.333vh);
+        height: max(100vh, 75vw);
       }
       .walk-info-box {
         left: 20px !important;
@@ -390,6 +398,7 @@
     const boxDistance = document.getElementById("boxDistance");
     const hoverPhotosPopup = document.getElementById("hoverPhotosPopup");
 
+    const isMobileMap = window.matchMedia("(max-width: 768px)").matches;
     let isZoomed = false;
 
     // Plaats de klikzones op de exacte locaties van de 8 routes op kaart!!.jpg
@@ -398,8 +407,9 @@
       spot.className = "route-hotspot";
       spot.style.left = route.x;
       spot.style.top = route.y;
-      spot.style.width = route.size;
-      spot.style.height = route.size;
+      const hotspotSize = parseFloat(route.size) * (isMobileMap ? mapCanvas.clientWidth / 2296 : 1);
+      spot.style.width = `${hotspotSize}px`;
+      spot.style.height = `${hotspotSize}px`;
       spot.title = route.naam;
 
       spot.addEventListener("click", (e) => {
@@ -409,6 +419,12 @@
 
       mapCanvas.appendChild(spot);
     });
+
+    if (isMobileMap) {
+      requestAnimationFrame(() => {
+        mapViewport.scrollLeft = (mapViewport.scrollWidth - mapViewport.clientWidth) * 0.45;
+      });
+    }
 
     function zoomToRoute(route, activeSpot) {
       document.querySelectorAll(".route-hotspot").forEach(s => s.classList.remove("active"));
